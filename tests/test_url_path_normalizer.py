@@ -14,4 +14,9 @@ class NormalizeTests(unittest.TestCase):
     def test_query_only_input(self):
         self.assertEqual(normalize_url("/a/./b?x=/../y#f"), "/a/b?x=/../y#f")
 
+    def test_empty_query_and_fragment_delimiters_are_preserved(self):
+        self.assertEqual(normalize_url("https://example.test/a/../b?"), "https://example.test/b?")
+        self.assertEqual(normalize_url("https://example.test/a/../b#"), "https://example.test/b#")
+        self.assertEqual(normalize_url("https://example.test/a/../b?#"), "https://example.test/b?#")
+
 if __name__ == "__main__": unittest.main()

@@ -37,7 +37,16 @@ def remove_dot_segments(path: str) -> str:
 
 def normalize_url(value: str) -> str:
     parts = urlsplit(value)
-    return urlunsplit((parts.scheme, parts.netloc, remove_dot_segments(parts.path), parts.query, parts.fragment))
+    normalized = urlunsplit((parts.scheme, parts.netloc, remove_dot_segments(parts.path), parts.query, parts.fragment))
+    before_fragment = value.partition("#")[0]
+    has_query_delimiter = "?" in before_fragment
+    has_fragment_delimiter = "#" in value
+    if has_query_delimiter and not parts.query:
+        prefix, separator, fragment = normalized.partition("#")
+        normalized = prefix + "?" + (separator + fragment if separator else "")
+    if has_fragment_delimiter and not parts.fragment:
+        normalized += "#"
+    return normalized
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Remove dot segments from a URL path while preserving other components.")
